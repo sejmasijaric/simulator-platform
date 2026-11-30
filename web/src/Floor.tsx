@@ -1,6 +1,7 @@
 import type { NetDefinition, Selection, Snapshot } from './types';
 import { colorOf, destinations, formatValue, outOfService, type PlaceKind, sensorLit, tokenFill } from './net';
 import { seconds } from './time';
+import { NetOverlay, NetOverlayLegend } from './NetOverlay';
 
 interface Props {
   net: NetDefinition;
@@ -10,6 +11,8 @@ interface Props {
   selection: Selection | null;
   highlight: string | null;
   placing: boolean;
+  /** draw the Petri net (transitions and arcs) over the photo */
+  showNet: boolean;
   onSelect: (selection: Selection) => void;
 }
 
@@ -38,8 +41,12 @@ export function Floor(props: Props) {
 
   return (
     <div className="floor-wrap">
-      <svg className={`floor ${props.placing ? 'placing' : ''}`} viewBox={`0 0 ${image.width} ${image.height}`} role="img" aria-label="Layout floor">
+      <svg className={`floor ${props.placing ? 'placing' : ''} ${props.showNet ? 'with-net' : ''}`} viewBox={`0 0 ${image.width} ${image.height}`} role="img" aria-label="Layout floor">
         <image href={image.url} x={0} y={0} width={image.width} height={image.height} preserveAspectRatio="none" />
+        {props.showNet && (
+          <NetOverlay net={net} kinds={props.kinds} snapshot={snapshot} now={props.now} selection={props.selection}
+                      highlight={props.highlight} onSelect={props.onSelect} />
+        )}
         {Object.entries(image.positions).map(([name, point]) => {
           if (sensors.has(name)) {
             const type = sensorType(net, props.kinds, name);
@@ -129,7 +136,7 @@ function sensorType(net: NetDefinition, kinds: Record<string, PlaceKind>, name: 
   return sensor && kinds[sensor.place] === 'resource' ? 'switch' : 'barrier';
 }
 
-export function FloorLegend() {
+export function FloorLegend({ showNet }: { showNet: boolean }) {
   return (
     <div className="floor-legend">
       <span><i className="lg barrier" /> light barrier</span>
@@ -137,6 +144,7 @@ export function FloorLegend() {
       <span><i className="lg switch" /> position switch</span>
       <span><i className="lg counter" /> stock</span>
       <span><i className="lg station" /> station ready</span>
+      {showNet && <NetOverlayLegend />}
     </div>
   );
 }

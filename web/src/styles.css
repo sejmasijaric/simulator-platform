@@ -209,6 +209,36 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .photo-meta { font-size: 13px; font-variant-numeric: tabular-nums; fill: rgba(255,255,255,0.8); }
 .working-glow { fill: none; stroke: #4fb874; stroke-width: 3; animation: glow 1.4s ease-in-out infinite; }
 
+/* floor: the Petri net over the photo (fixed colours, like the markers) */
+.net-toggle { border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.net-toggle.selected { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); }
+.floor.with-net image { opacity: 0.5; }
+.net-overlay .net-arc { stroke: #fff; stroke-width: 2.5; fill: none; pointer-events: none; }
+.net-overlay .net-arc.possible { stroke-dasharray: 6 5; stroke: rgba(255,255,255,0.7); stroke-width: 1.6; }
+.net-overlay .net-casing { stroke: rgba(10,10,12,0.75); stroke-width: 5.5; fill: none; pointer-events: none; }
+.net-overlay .net-casing.possible { stroke: rgba(10,10,12,0.35); stroke-width: 3.6; }
+.net-overlay .net-casing.focus, .net-overlay .net-casing.active { stroke-width: 7.5; }
+.net-overlay .net-arc.focus { stroke: #afa9ec; stroke-width: 3.5; }
+.net-overlay .net-arc.focus.possible { stroke: rgba(175,169,236,0.85); stroke-width: 2.2; }
+.net-overlay .net-arc.active { stroke: #4fb874; stroke-width: 4; stroke-dasharray: 10 6; animation: net-flow 0.8s linear infinite; }
+.net-overlay .net-arc.machine { stroke: #97c459; stroke-width: 1.8; stroke-dasharray: 2 4; }
+.net-arrowhead.quiet { fill: #fff; stroke: rgba(10,10,12,0.75); stroke-width: 0.8; }
+.net-arrowhead.focus { fill: #afa9ec; }
+.net-arrowhead.active { fill: #4fb874; }
+.net-transition { cursor: pointer; }
+.net-bar { fill: #1f1e1d; stroke: #fff; stroke-width: 1.8; }
+.net-bar-hit { fill: transparent; }
+.net-transition.focus .net-bar { fill: #534ab7; stroke: #fff; }
+.net-transition.active .net-bar { fill: #4fb874; stroke: #fff; stroke-width: 2.5; }
+.floor .net-transition.focus .net-label, .floor .net-transition.active .net-label { opacity: 1; }
+.net-label { font-size: 16px; }
+.net-traveller { stroke: #fff; stroke-width: 2.5; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0,0,0,0.8)); }
+@keyframes net-flow { to { stroke-dashoffset: -16; } }
+@media (prefers-reduced-motion: reduce) { .net-overlay .net-arc.active { animation: none; } }
+.lg.net-bar { width: 4px; height: 12px; border-radius: 1px; background: #1f1e1d; border: 1px solid #fff; outline: 1px solid var(--line-strong); }
+.lg.net-arc { width: 16px; height: 0; border: none; border-top: 2px solid var(--text-2); }
+.lg.net-arc.possible { border-top-style: dashed; }
+
 /* side: inspector, tabs */
 .panel { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); max-height: 52%; overflow: auto; flex: none; }
 .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }

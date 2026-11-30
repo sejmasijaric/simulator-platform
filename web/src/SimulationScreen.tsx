@@ -33,6 +33,11 @@ export function SimulationScreen({ simulationId, onLeave }: Props) {
   const [tab, setTab] = useState<Tab>('log');
   const [message, setMessage] = useState<string | null>(null);
   const [lastSpeed, setLastSpeed] = useState(1);
+  const [showNet, setShowNet] = useState(() => localStorage.getItem('floor.showNet') !== 'false');
+  const toggleNet = () => setShowNet((on) => {
+    localStorage.setItem('floor.showNet', String(!on));
+    return !on;
+  });
 
   const running = snapshot?.status === 'RUNNING';
   const realTime = snapshot?.speed != null;
@@ -154,10 +159,14 @@ export function SimulationScreen({ simulationId, onLeave }: Props) {
                 ? <>Click a position for the {placing.name.toLowerCase()} · Esc cancels</>
                 : running && !realTime ? 'Time is paused: requests wait until you continue or step.' : ''}
             </span>
-            <FloorLegend />
+            <button className={`net-toggle ${showNet ? 'selected' : ''}`} onClick={toggleNet} aria-pressed={showNet}
+                    title="Draw the Petri net's transitions and arcs on the layout picture">
+              Petri net
+            </button>
+            <FloorLegend showNet={showNet} />
           </div>
           <Floor net={net} kinds={kinds} snapshot={snapshot} now={now} selection={selection}
-                 highlight={highlight} placing={placing !== null} onSelect={select} />
+                 highlight={highlight} placing={placing !== null} showNet={showNet} onSelect={select} />
 
         </div>
 
