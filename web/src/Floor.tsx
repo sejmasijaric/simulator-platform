@@ -1,7 +1,8 @@
-import type { NetDefinition, Selection, Snapshot } from './types';
+import type { NetDefinition, Selection, SimEvent, Snapshot } from './types';
 import { colorOf, destinations, formatValue, outOfService, type PlaceKind, sensorLit, tokenFill } from './net';
 import { seconds } from './time';
 import { NetOverlay, NetOverlayLegend } from './NetOverlay';
+import { Paths, PathsLegend } from './Paths';
 
 interface Props {
   net: NetDefinition;
@@ -13,6 +14,9 @@ interface Props {
   placing: boolean;
   /** draw the Petri net (transitions and arcs) over the photo */
   showNet: boolean;
+  /** draw each workpiece's path so far and its next step */
+  showPaths: boolean;
+  events: SimEvent[];
   onSelect: (selection: Selection) => void;
 }
 
@@ -47,6 +51,7 @@ export function Floor(props: Props) {
           <NetOverlay net={net} kinds={props.kinds} snapshot={snapshot} now={props.now} selection={props.selection}
                       highlight={props.highlight} onSelect={props.onSelect} />
         )}
+        {props.showPaths && <Paths net={net} kinds={props.kinds} snapshot={snapshot} events={props.events} now={props.now} />}
         {Object.entries(image.positions).map(([name, point]) => {
           if (sensors.has(name)) {
             const type = sensorType(net, props.kinds, name);
@@ -136,7 +141,7 @@ function sensorType(net: NetDefinition, kinds: Record<string, PlaceKind>, name: 
   return sensor && kinds[sensor.place] === 'resource' ? 'switch' : 'barrier';
 }
 
-export function FloorLegend({ showNet }: { showNet: boolean }) {
+export function FloorLegend({ showNet, showPaths }: { showNet: boolean; showPaths: boolean }) {
   return (
     <div className="floor-legend">
       <span><i className="lg barrier" /> light barrier</span>
@@ -145,6 +150,7 @@ export function FloorLegend({ showNet }: { showNet: boolean }) {
       <span><i className="lg counter" /> stock</span>
       <span><i className="lg station" /> station ready</span>
       {showNet && <NetOverlayLegend />}
+      {showPaths && <PathsLegend />}
     </div>
   );
 }

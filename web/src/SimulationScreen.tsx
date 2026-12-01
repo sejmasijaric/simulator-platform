@@ -34,8 +34,9 @@ export function SimulationScreen({ simulationId, onLeave }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [lastSpeed, setLastSpeed] = useState(1);
   const [showNet, setShowNet] = useState(() => localStorage.getItem('floor.showNet') !== 'false');
-  const toggleNet = () => setShowNet((on) => {
-    localStorage.setItem('floor.showNet', String(!on));
+  const [showPaths, setShowPaths] = useState(() => localStorage.getItem('floor.showPaths') !== 'false');
+  const toggle = (key: string, set: typeof setShowNet) => set((on) => {
+    localStorage.setItem(key, String(!on));
     return !on;
   });
 
@@ -159,14 +160,18 @@ export function SimulationScreen({ simulationId, onLeave }: Props) {
                 ? <>Click a position for the {placing.name.toLowerCase()} · Esc cancels</>
                 : running && !realTime ? 'Time is paused: requests wait until you continue or step.' : ''}
             </span>
-            <button className={`net-toggle ${showNet ? 'selected' : ''}`} onClick={toggleNet} aria-pressed={showNet}
-                    title="Draw the Petri net's transitions and arcs on the layout picture">
+            <button className={`net-toggle ${showPaths ? 'selected' : ''}`} onClick={() => toggle('floor.showPaths', setShowPaths)}
+                    aria-pressed={showPaths} title="Draw where each workpiece has been and where it goes next">
+              Paths
+            </button>
+            <button className={`net-toggle ${showNet ? 'selected' : ''}`} onClick={() => toggle('floor.showNet', setShowNet)}
+                    aria-pressed={showNet} title="Draw the Petri net's transitions and arcs on the layout picture">
               Petri net
             </button>
-            <FloorLegend showNet={showNet} />
+            <FloorLegend showNet={showNet} showPaths={showPaths} />
           </div>
           <Floor net={net} kinds={kinds} snapshot={snapshot} now={now} selection={selection}
-                 highlight={highlight} placing={placing !== null} showNet={showNet} onSelect={select} />
+                 highlight={highlight} placing={placing !== null} showNet={showNet} showPaths={showPaths} events={events} onSelect={select} />
 
         </div>
 

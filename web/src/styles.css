@@ -239,6 +239,24 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .lg.net-arc { width: 16px; height: 0; border: none; border-top: 2px solid var(--text-2); }
 .lg.net-arc.possible { border-top-style: dashed; }
 
+/* floor: each workpiece's path so far and its next step (stroke colour = the workpiece's colour) */
+.paths { pointer-events: none; }
+.path-casing { stroke: rgba(10,10,12,0.8); stroke-width: 8; stroke-linecap: round; }
+.path-line { stroke-width: 4.5; stroke-linecap: round; fill: none; }
+.path-arrow { stroke: rgba(10,10,12,0.8); stroke-width: 1.2; }
+.path-badge { fill: rgba(20,20,24,0.9); stroke-width: 2; }
+.path-step { font-size: 11px; font-weight: 700; fill: #fff; }
+.path-next .path-line { stroke-dasharray: 9 7; animation: net-flow 0.8s linear infinite; }
+.path-next.queued .path-line { stroke-dasharray: 3 7; animation: none; }
+.path-target { fill: none; stroke-width: 3; stroke-dasharray: 6 5; filter: drop-shadow(0 0 2px rgba(0,0,0,0.9)); }
+.path-next.running .path-target { animation: path-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.path-dot { stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 2px rgba(0,0,0,0.8)); }
+.path-label { font-size: 15px; font-weight: 700; fill: #fff; stroke: rgba(0,0,0,0.85); stroke-width: 4px; paint-order: stroke; }
+@keyframes path-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .path-next .path-line, .path-next.running .path-target { animation: none; } }
+.lg.path { width: 16px; height: 0; border: none; border-top: 3px solid #d85a30; }
+.lg.path.next { border-top-style: dashed; }
+
 /* side: inspector, tabs */
 .panel { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); max-height: 52%; overflow: auto; flex: none; }
 .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
