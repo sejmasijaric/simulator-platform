@@ -15,7 +15,7 @@ mvn spring-boot:run                                   # terminal 1, UI on http:/
 python3 applications/fischertechnik/lab_process.py --setup   # terminal 2
 ```
 
-Open http://localhost:8080 and the running Fischertechnik simulation to watch the workpiece move. Each step prints the factory's `process_time`; the light barriers are read between steps.
+Open the Fischertechnik simulation in the UI first: `--setup` uses that one and puts the workpiece in (it creates a simulation only if none is running, and never stops one; with several running, choose with `--simulation <id>`, shown in the UI's top bar). Watch the workpiece move. Each step prints the factory's `process_time`; the light barriers are read between steps.
 
 To watch the status messages the factory publishes, start the simulator with `docker compose up` and run `mosquitto_sub -h localhost -t 'FTFactory/#' -v`.
 
@@ -32,4 +32,4 @@ Put a workpiece on the delivery station first.
 - `--sink sink_1|sink_2|sink_3` sorts into a fixed sink (default `sink_1`); `--sink none` sorts by colour.
 - `--color white|red|blue` sets the workpiece colour for `--setup`.
 
-Switch on a fault in the simulator (Fault mode, e.g. `MISSES_WORKPIECE` on `vgr_1`) to see how the application behaves when a machine does not do what it reports.
+Switch on a fault in the simulator to see how the application behaves when the factory does not do what it reports, e.g. `TOKEN_LOSS` on transition `vgr_drop` (the gripper drops the workpiece) or `STUCK` on sensor `ov_lb5` (the oven's light barrier stops changing).

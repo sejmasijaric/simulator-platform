@@ -1,39 +1,29 @@
 package ch.hsg.simulation.app;
 
-import ch.hsg.simulation.api.SimulationDefinition;
-import ch.hsg.simulation.runtime.SimulationManager;
-import ch.hsg.simulation.systems.demo.DemoLayoutDefinition;
-import ch.hsg.simulation.systems.dobot.DobotLayoutDefinition;
-import ch.hsg.simulation.systems.fischertechnik.FischertechnikLayoutDefinition;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import ch.hsg.simulation.adapter.in.web.LayoutHttpApi;
+import ch.hsg.simulation.core.port.LayoutSource;
+import ch.hsg.simulation.core.port.SimulationControl;
+import ch.hsg.simulation.core.runtime.SimulationManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Wires the core. Layouts are registered by declaring their {@link SimulationDefinition} as a bean. */
+import java.time.Clock;
+
+/**
+ * Composition root: the core knows no Spring, so its one entry point, the
+ * {@link SimulationManager} behind the control port, is created here from whichever
+ * {@link LayoutSource} adapter is on the classpath.
+ */
 @Configuration
 public class SimulationConfiguration {
 
     @Bean(destroyMethod = "close")
-    public SimulationManager simulationManager(ObjectProvider<SimulationDefinition> definitions) {
-        return new SimulationManager(definitions.orderedStream().toList());
+    public SimulationManager simulationManager(LayoutSource layouts) {
+        return new SimulationManager(layouts);
     }
 
     @Bean
-    @ConditionalOnProperty(name = "simulation.layouts.demo.enabled", havingValue = "true", matchIfMissing = true)
-    public SimulationDefinition demoLayout() {
-        return new DemoLayoutDefinition();
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "simulation.layouts.fischertechnik.enabled", havingValue = "true", matchIfMissing = true)
-    public SimulationDefinition fischertechnikLayout() {
-        return new FischertechnikLayoutDefinition();
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "simulation.layouts.dobot.enabled", havingValue = "true", matchIfMissing = true)
-    public SimulationDefinition dobotLayout() {
-        return new DobotLayoutDefinition();
+    public LayoutHttpApi layoutHttpApi(SimulationControl control) {
+        return new LayoutHttpApi(control, Clock.systemDefaultZone());
     }
 }
